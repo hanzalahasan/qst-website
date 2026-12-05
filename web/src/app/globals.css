@@ -1,0 +1,143 @@
+@import "tailwindcss";
+
+@theme inline {
+  /* QST brand: logo blue for actions, navy for text, crimson as accent */
+  --color-brand: #1f4fa8;
+  --color-brand-dark: #173d85;
+  --color-brand-soft: #eaf0fb;
+  --color-ink: #1b2a52;
+  --color-ink-soft: #5d6886;
+  --color-crimson: #c0142f;
+  --color-crimson-dark: #9d1026;
+  --color-sky: #eaf1fb;
+  --color-mist: #f5f7fa;
+  --color-tile: #f1f4f8;
+  --color-line: rgba(27, 42, 82, 0.1);
+  --color-whatsapp: #128c4b;
+  --color-gold: #f5b82e;
+
+  --font-sans: var(--font-montserrat), system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 6rem;
+}
+
+body {
+  background: #fff;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-8;
+  }
+
+  .eyebrow {
+    @apply text-xs font-semibold tracking-[0.14em] text-brand uppercase;
+  }
+
+  .h-display {
+    @apply text-3xl leading-tight font-bold tracking-tight text-ink sm:text-4xl lg:text-[2.75rem];
+  }
+
+  .h-section {
+    @apply text-2xl leading-tight font-bold tracking-tight text-ink sm:text-[1.75rem];
+  }
+
+  /* short accent line under section headings */
+  .rule {
+    @apply h-1 w-12 rounded-full bg-crimson;
+  }
+
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-5 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-60;
+  }
+  .btn-primary {
+    @apply bg-brand text-white hover:bg-brand-dark;
+  }
+  .btn-accent {
+    @apply bg-crimson text-white hover:bg-crimson-dark;
+  }
+  .btn-ink {
+    @apply bg-ink text-white hover:bg-[#14203f];
+  }
+  .btn-soft {
+    @apply bg-brand-soft text-brand hover:bg-[#dbe5f8];
+  }
+  .btn-outline {
+    @apply border border-ink/15 bg-white text-ink hover:border-brand hover:text-brand;
+  }
+  .btn-whatsapp {
+    @apply bg-whatsapp text-white hover:bg-[#0e733d];
+  }
+
+  .card {
+    @apply rounded-xl border border-line bg-white;
+  }
+
+  .field {
+    @apply block w-full rounded-md border border-ink/15 bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-soft/60 focus:border-brand focus:ring-2 focus:ring-brand/15 focus:outline-none;
+  }
+  .label {
+    @apply mb-1.5 block text-xs font-semibold text-ink;
+  }
+
+  .prose-body {
+    @apply text-[0.95rem] leading-7 text-ink/80;
+  }
+}
+
+details > summary {
+  list-style: none;
+  cursor: pointer;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+details[open] .chevron {
+  transform: rotate(180deg);
+}
+
+/* decorative dot grid behind the hero collage */
+.dot-grid {
+  background-image: radial-gradient(rgba(31, 79, 168, 0.22) 1.2px, transparent 1.2px);
+  background-size: 16px 16px;
+}
+
+html[data-enquire-visible] [data-sticky-bar] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Endless logo strip (LogoMarquee): the track holds two copies and slides one copy's width */
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee {
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+.marquee-track {
+  animation: marquee var(--marquee-duration, 40s) linear infinite;
+}
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+  }
+  .marquee {
+    overflow-x: auto;
+  }
+}
