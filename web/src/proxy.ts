@@ -2,11 +2,23 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 /**
- * Runs for the admin panel only: keeps the staff session cookie fresh and sends
+ * With MAINTENANCE_MODE=1 set on the server, every public page shows the
+ * maintenance page. The admin panel keeps working.
+ *
+ * For the admin panel: keeps the staff session cookie fresh and sends
  * signed-out visitors to the login page. Pages and actions still check the
  * session themselves; this is a convenience, not the security boundary.
  */
 export async function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  if (!pathname.startsWith("/admin")) {
+    if (process.env.MAINTENANCE_MODE !== "1") return NextResponse.next();
+    if (pathname === "/maintenance") return NextResponse.next();
+    return NextResponse.rewrite(new URL("/maintenance", request.url), {
+      headers: { "Cache-Control": "no-store" },
+    });
+  }
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(
@@ -40,5 +52,6 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*"],
+  // everything except Next.js assets and files with an extension (images, robots.txt)
+  matcher: ["/((?!_next/|.*\\..*).*)"],
 };
