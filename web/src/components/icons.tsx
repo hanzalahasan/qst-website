@@ -78,6 +78,12 @@ export const MenuIcon = (p: Props) => (
   </Icon>
 );
 
+export const CloseIcon = (p: Props) => (
+  <Icon {...p}>
+    <path d="M6 6l12 12M18 6L6 18" />
+  </Icon>
+);
+
 export const SearchIcon = (p: Props) => (
   <Icon {...p}>
     <circle cx="11" cy="11" r="7" />
@@ -183,5 +189,76 @@ export const ImageIcon = (p: Props) => (
     <rect x="3" y="4" width="18" height="16" rx="2" />
     <circle cx="9" cy="10" r="1.6" />
     <path d="m21 16-5-5-9 9" />
+  </Icon>
+);
+
+/* ---------- Category icons ---------- */
+
+export const ProjectIcon = (p: Props) => (
+  <Icon {...p}>
+    <rect x="3.5" y="4.5" width="17" height="15" rx="2" />
+    <path d="M7 9h6M7 12.5h10M7 16h4" />
+  </Icon>
+);
+
+export const ShieldCodeIcon = (p: Props) => (
+  <Icon {...p}>
+    <path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.1-7.5 9.5-4.3-1.4-7.5-4.9-7.5-9.5V6L12 3z" />
+    <path d="M10 10l-2 2 2 2M14 10l2 2-2 2" />
+  </Icon>
+);
+
+export const BugIcon = (p: Props) => (
+  <Icon {...p}>
+    <rect x="7.5" y="8" width="9" height="11" rx="4.5" />
+    <path d="M9.5 8a2.5 2.5 0 015 0M12 11v8M4 12h3.5M16.5 12H20M5 7.5l3 2M19 7.5l-3 2M5 17.5l3-1.5M19 17.5l-3-1.5" />
+  </Icon>
+);
+
+export const ScreenChartIcon = (p: Props) => (
+  <Icon {...p}>
+    <rect x="3" y="4.5" width="18" height="12" rx="1.5" />
+    <path d="M8.5 20h7M12 16.5V20M7 13l3-3.5 2.5 2 4-4" />
+  </Icon>
+);
+
+export const BriefcaseIcon = (p: Props) => (
+  <Icon {...p}>
+    <rect x="3" y="7" width="18" height="12.5" rx="2" />
+    <path d="M9 7V5.5A1.5 1.5 0 0110.5 4h3A1.5 1.5 0 0115 5.5V7M3 12.5h18M11 12.5v1.5h2v-1.5" />
+  </Icon>
+);
+
+export const MegaphoneIcon = (p: Props) => (
+  <Icon {...p}>
+    <path d="M4 10v4a1 1 0 001 1h2l7 4V5L7 9H5a1 1 0 00-1 1zM17.5 9a4 4 0 010 6M7.5 15l1 4.5" />
+  </Icon>
+);
+
+export const PeopleIcon = (p: Props) => (
+  <Icon {...p}>
+    <circle cx="9" cy="8.5" r="3" />
+    <path d="M3.5 19a5.5 5.5 0 0111 0M16 6a3 3 0 010 5.6M17.5 14.2A5.5 5.5 0 0120.5 19" />
+  </Icon>
+);
+
+export const BuildingIcon = (p: Props) => (
+  <Icon {...p}>
+    <path d="M4.5 20.5V5a1 1 0 011-1h8a1 1 0 011 1v15.5M14.5 9.5h4a1 1 0 011 1v10M3 20.5h18" />
+    <path d="M8 8h3M8 11.5h3M8 15h3" />
+  </Icon>
+);
+
+export const BadgeShieldIcon = (p: Props) => (
+  <Icon {...p}>
+    <path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.1-7.5 9.5-4.3-1.4-7.5-4.9-7.5-9.5V6L12 3z" />
+    <path d="M9 12l2 2 4-4" />
+  </Icon>
+);
+
+export const LanguageIcon = (p: Props) => (
+  <Icon {...p}>
+    <path d="M4 5h9a1 1 0 011 1v6a1 1 0 01-1 1H9l-3.5 3v-3H4a1 1 0 01-1-1V6a1 1 0 011-1z" />
+    <path d="M14 9h6a1 1 0 011 1v6a1 1 0 01-1 1h-1.5v3L15 17h-2a1 1 0 01-1-1v-1.5" />
   </Icon>
 );

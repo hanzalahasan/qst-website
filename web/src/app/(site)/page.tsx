@@ -162,23 +162,26 @@ export default async function HomePage() {
       <section className="py-16 sm:py-20">
         <div className="container-page">
           <SectionHeading title="Top Categories" />
-          <ul className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {categories.map((cat) => (
+          <ul className="mt-9 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            {categories.map((cat) => {
+              const count = countByCategory.get(cat.id) ?? 0;
+              return (
               <li key={cat.id}>
                 <Link
                   href={`/courses/${cat.slug}`}
-                  className="group flex items-center gap-4 rounded-lg bg-tile px-5 py-5 transition-colors hover:bg-brand hover:text-white"
+                  className="group flex h-full flex-col gap-2.5 rounded-lg bg-tile px-4 py-4 transition-colors hover:bg-brand hover:text-white sm:flex-row sm:items-center sm:gap-4 sm:px-5 sm:py-5"
                 >
                   <CategoryIcon slug={cat.slug} className="shrink-0 text-brand group-hover:text-white" />
                   <span>
-                    <span className="block text-sm font-semibold">{cat.name}</span>
-                    <span className="block text-xs text-ink-soft group-hover:text-white/80">
-                      {countByCategory.get(cat.id) ? `${countByCategory.get(cat.id)} courses` : "Coming soon"}
+                    <span className="block text-[0.8rem] leading-snug font-semibold sm:text-sm">{cat.name}</span>
+                    <span className="mt-0.5 block text-xs text-ink-soft group-hover:text-white/80">
+                      {count ? `${count} ${count === 1 ? "course" : "courses"}` : "Coming soon"}
                     </span>
                   </span>
                 </Link>
               </li>
-            ))}
+              );
+            })}
           </ul>
         </div>
       </section>

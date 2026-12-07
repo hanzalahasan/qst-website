@@ -314,6 +314,7 @@ const SIMPLE_TABLES = {
 
 /** Which column, if any, holds an uploaded image for each simple table. */
 const SIMPLE_UPLOADS: Partial<Record<keyof typeof SIMPLE_TABLES, string>> = {
+  categories: "hero_image_url",
   trainers: "photo_url",
   accreditations: "logo_url",
   clients: "logo_url",

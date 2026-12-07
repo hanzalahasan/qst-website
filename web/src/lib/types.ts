@@ -10,6 +10,8 @@ export type Category = {
   name: string;
   slug: string;
   description: string;
+  /** Optional background photo for the category page header */
+  hero_image_url: string;
   sort_order: number;
 };
 
@@ -52,7 +54,11 @@ export type Course = {
   updated_at: string;
 };
 
-export type CourseWithCategory = Course & { category: Category };
+export type CourseWithCategory = Course & {
+  category: Category;
+  /** The awarding body's badge, filled in by getCourses */
+  awarding?: import("./awarding").Awarding | null;
+};
 
 export type Batch = {
   id: string;

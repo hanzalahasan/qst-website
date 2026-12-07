@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { SITE_NAME } from "@/lib/format";
 import {
   AUDIENCE_LABEL,
@@ -31,7 +31,26 @@ function durationBucket(days: number | null) {
 }
 
 function awardingBody(c: CourseWithCategory) {
-  return c.certificate_type === "accredited" && c.awarding_body ? c.awarding_body : SITE_NAME;
+  return c.certificate_type === "accredited" && c.awarding_body
+    ? (c.awarding?.short ?? c.awarding_body)
+    : SITE_NAME;
+}
+
+/** Course levels are free text; the filter groups them into four steps. */
+const LEVELS = [
+  { value: "foundation", label: "Foundation" },
+  { value: "intermediate", label: "Intermediate" },
+  { value: "advanced", label: "Advanced" },
+  { value: "professional", label: "Professional & lead" },
+];
+
+function levelBucket(level: string): string[] {
+  const l = level.toLowerCase();
+  if (!l) return [];
+  if (/lead|manager|executive|supervis|professional diploma|^professional$/.test(l)) return ["professional"];
+  if (/advanced|expert|specialist|black belt|level [45]/.test(l)) return ["advanced"];
+  if (/intermediate|practitioner|internal auditor|green belt|level 3/.test(l)) return ["intermediate"];
+  return ["foundation"];
 }
 
 function languages(c: CourseWithCategory) {
@@ -54,6 +73,8 @@ function filtersFromParams(
   const type = params.get("type");
   return type === "individual" || type === "corporate" ? { audience: [type] } : fallback;
 }
+
+const PAGE_SIZE = 15;
 
 const unique = (values: string[]) => [...new Set(values.filter(Boolean))].sort();
 
@@ -101,6 +122,10 @@ export function CourseBrowser({
   }
   const [sort, setSort] = useState<Sort>("popular");
   const [showFilters, setShowFilters] = useState(false);
+  // The page number belongs to one set of filters: any change to them goes back to page 1
+  const filterKey = JSON.stringify([query, selected, sort]);
+  const [pageState, setPageState] = useState({ key: filterKey, page: 1 });
+  const resultsTop = useRef<HTMLDivElement>(null);
 
   const groups = useMemo<Group[]>(() => {
     const all: Group[] = [
@@ -157,8 +182,8 @@ export function CourseBrowser({
       {
         key: "level",
         title: "Level",
-        options: unique(courses.map((c) => c.level)).map((v) => ({ value: v, label: v })),
-        values: (c) => [c.level],
+        options: LEVELS.filter((o) => courses.some((c) => levelBucket(c.level).includes(o.value))),
+        values: (c) => levelBucket(c.level),
       },
       {
         key: "language",
@@ -210,6 +235,14 @@ export function CourseBrowser({
       if (fa == null || fb == null) return fa == null ? (fb == null ? 0 : 1) : -1;
       return sort === "price-asc" ? fa - fb : fb - fa;
     });
+
+  const pageCount = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
+  const page = pageState.key === filterKey ? Math.min(pageState.page, pageCount) : 1;
+  const pageResults = results.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const goToPage = (n: number) => {
+    setPageState({ key: filterKey, page: n });
+    resultsTop.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   /** How many courses an option would show, given every other active filter. */
   const countFor = (g: Group, value: string) =>
@@ -278,14 +311,19 @@ export function CourseBrowser({
                   height={16}
                 />
               </summary>
-              <ul className="space-y-1 px-4 pb-4">
+              {/* Long lists scroll inside the box instead of stretching the sidebar */}
+              <ul
+                className={`space-y-0.5 px-4 pb-4 ${
+                  g.options.length > 6 ? "filter-scroll mr-1 max-h-56 overflow-y-auto overscroll-contain pr-2" : ""
+                }`}
+              >
                 {g.options.map((o) => {
                   const checked = (selected[g.key] ?? []).includes(o.value);
                   const count = countFor(g, o.value);
                   return (
                     <li key={o.value}>
                       <label
-                        className={`flex cursor-pointer items-center gap-2.5 py-1 text-sm ${
+                        className={`flex cursor-pointer items-center gap-2.5 py-1 text-sm leading-snug ${
                           count === 0 && !checked ? "text-ink-soft/50" : ""
                         }`}
                       >
@@ -318,11 +356,23 @@ export function CourseBrowser({
       </aside>
 
       {/* ---------- Results ---------- */}
-      <div>
+      <div ref={resultsTop} className="scroll-mt-28">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
           <p className="text-sm text-ink-soft" role="status">
-            Showing <strong className="text-ink">{results.length}</strong> of {courses.length}{" "}
-            {courses.length === 1 ? "course" : "courses"}
+            {results.length > PAGE_SIZE ? (
+              <>
+                Showing{" "}
+                <strong className="text-ink">
+                  {(page - 1) * PAGE_SIZE + 1}–{(page - 1) * PAGE_SIZE + pageResults.length}
+                </strong>{" "}
+                of {results.length} courses
+              </>
+            ) : (
+              <>
+                Showing <strong className="text-ink">{results.length}</strong> of {courses.length}{" "}
+                {courses.length === 1 ? "course" : "courses"}
+              </>
+            )}
           </p>
           <label className="flex items-center gap-2 text-sm">
             <span className="text-ink-soft">Sort by</span>
@@ -358,14 +408,16 @@ export function CourseBrowser({
         )}
 
         {results.length > 0 ? (
-          <ul className="mt-6 grid gap-x-6 gap-y-9 sm:grid-cols-2 xl:grid-cols-3">
-            {results.map((course) => (
-              <li key={course.id}>
-                <CourseCard course={course} />
+          <ul className="mt-6 grid gap-x-6 gap-y-0 divide-y divide-line sm:grid-cols-2 sm:gap-y-9 sm:divide-y-0 xl:grid-cols-3">
+            {pageResults.map((course) => (
+              <li key={course.id} className="py-5 first:pt-0 sm:py-0">
+                <CourseCard course={course} compact />
               </li>
             ))}
           </ul>
-        ) : (
+        ) : null}
+        {pageCount > 1 && <Pagination page={page} pageCount={pageCount} onChange={goToPage} />}
+        {results.length === 0 && (
           <div className="card mt-6 p-8">
             <p className="text-base font-semibold">No courses match these filters.</p>
             <p className="mt-2 text-sm text-ink-soft">
@@ -379,5 +431,73 @@ export function CourseBrowser({
         )}
       </div>
     </div>
+  );
+}
+
+/** Page numbers to show: always the first and last, the current one and its neighbours. */
+function pageList(page: number, count: number): (number | "gap")[] {
+  const keep = new Set([1, count, page - 1, page, page + 1].filter((n) => n >= 1 && n <= count));
+  const sorted = [...keep].sort((a, b) => a - b);
+  const out: (number | "gap")[] = [];
+  sorted.forEach((n, i) => {
+    if (i > 0 && n - sorted[i - 1] === 2) out.push(n - 1);
+    else if (i > 0 && n - sorted[i - 1] > 2) out.push("gap");
+    out.push(n);
+  });
+  return out;
+}
+
+function Pagination({
+  page,
+  pageCount,
+  onChange,
+}: {
+  page: number;
+  pageCount: number;
+  onChange: (page: number) => void;
+}) {
+  const base =
+    "flex h-10 min-w-10 items-center justify-center rounded-lg border px-3 text-sm font-semibold transition-colors";
+  const idle = "border-line bg-white text-ink hover:border-brand hover:text-brand";
+  const disabled = "border-line bg-white text-ink-soft opacity-50 cursor-not-allowed";
+  return (
+    <nav aria-label="Course pages" className="mt-10 flex flex-wrap items-center justify-center gap-2">
+      <button
+        type="button"
+        onClick={() => onChange(page - 1)}
+        disabled={page === 1}
+        className={`${base} ${page === 1 ? disabled : idle}`}
+      >
+        <span aria-hidden="true">‹</span>
+        <span className="ml-1.5 hidden sm:inline">Previous</span>
+      </button>
+      {pageList(page, pageCount).map((n, i) =>
+        n === "gap" ? (
+          <span key={`gap-${i}`} className="px-1 text-ink-soft" aria-hidden="true">
+            …
+          </span>
+        ) : (
+          <button
+            key={n}
+            type="button"
+            onClick={() => onChange(n)}
+            aria-current={n === page ? "page" : undefined}
+            aria-label={`Page ${n}`}
+            className={`${base} ${n === page ? "border-brand bg-brand text-white" : idle}`}
+          >
+            {n}
+          </button>
+        ),
+      )}
+      <button
+        type="button"
+        onClick={() => onChange(page + 1)}
+        disabled={page === pageCount}
+        className={`${base} ${page === pageCount ? disabled : idle}`}
+      >
+        <span className="mr-1.5 hidden sm:inline">Next</span>
+        <span aria-hidden="true">›</span>
+      </button>
+    </nav>
   );
 }

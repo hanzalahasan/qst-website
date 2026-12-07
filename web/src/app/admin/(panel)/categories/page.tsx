@@ -11,10 +11,11 @@ export default async function CategoriesAdmin() {
     <SimpleList
       table="categories"
       title="Categories"
-      intro="Subjects that group your courses. A category can only be deleted once it has no courses."
+      intro="Subjects that group your courses. A category can only be deleted once it has no courses. Add a wide landscape photo to use it as the background of the category page header; without one, the header uses the default design."
       singular="category"
       rows={data ?? []}
       summary={(r) => ({ title: String(r.name), detail: `/courses/${r.slug}` })}
+      image={{ label: "Header background photo (optional)", column: "hero_image_url" }}
       fields={[
         { name: "name", label: "Name", required: true },
         { name: "slug", label: "Web address (slug)", hint: "Leave blank to create it from the name." },

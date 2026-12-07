@@ -53,7 +53,7 @@ body {
   }
 
   .btn {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-5 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-60;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md [&>svg]:shrink-0 px-5 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-60;
   }
   .btn-primary {
     @apply bg-brand text-white hover:bg-brand-dark;
@@ -140,4 +140,10 @@ html[data-enquire-visible] [data-sticky-bar] {
   .marquee {
     overflow-x: auto;
   }
+}
+
+/* Thin scrollbar for long filter lists */
+.filter-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(27, 42, 82, 0.25) transparent;
 }

@@ -1,5 +1,6 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
+import { awardingFor } from "./awarding";
 import { publicClient } from "./supabase/clients";
 import type {
   Accreditation,
@@ -56,16 +57,19 @@ export async function getCourses(): Promise<CourseWithCategory[]> {
   "use cache";
   cacheLife("hours");
   cacheTag(CONTENT_TAG);
-  const { data, error } = await publicClient()
-    .from("courses")
-    .select("*, category:categories(*)")
-    .eq("status", "published")
-    .order("sort_order")
-    .order("title");
+  const [{ data, error }, accreditations] = await Promise.all([
+    publicClient()
+      .from("courses")
+      .select("*, category:categories(*)")
+      .eq("status", "published")
+      .order("sort_order")
+      .order("title"),
+    getAccreditations(),
+  ]);
   if (error) throw new Error(error.message);
-  return (data as CourseWithCategory[]).sort(
-    (a, b) => a.category.sort_order - b.category.sort_order,
-  );
+  return (data as CourseWithCategory[])
+    .map((c) => ({ ...c, awarding: awardingFor(c.awarding_body, accreditations) }))
+    .sort((a, b) => a.category.sort_order - b.category.sort_order);
 }
 
 export type CourseDetail = {

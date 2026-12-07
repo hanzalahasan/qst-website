@@ -42,9 +42,10 @@ export function CourseTabs({
           ))}
         </div>
       )}
-      <ul className="mt-8 grid gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-4">
+      {/* A swipeable row on phones, a grid from tablet up */}
+      <ul className="-mx-5 mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-5 px-5 pb-2 sm:mx-0 sm:grid sm:snap-none sm:grid-cols-2 sm:gap-x-6 sm:gap-y-9 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4">
         {shown.map((course) => (
-          <li key={course.id}>
+          <li key={course.id} className="w-[78%] max-w-xs shrink-0 snap-start sm:w-auto sm:max-w-none">
             <CourseCard course={course} />
           </li>
         ))}

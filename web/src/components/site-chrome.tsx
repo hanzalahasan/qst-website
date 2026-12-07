@@ -3,7 +3,9 @@ import Link from "next/link";
 import { getCategories, getSettings } from "@/lib/data";
 import { mailLink, SITE_NAME, telLink, whatsappLink } from "@/lib/format";
 import { CategoryIcon } from "./category-icon";
+import { DropdownCloser } from "./dropdown-closer";
 import {
+  CloseIcon,
   GridIcon,
   MailIcon,
   MenuIcon,
@@ -81,29 +83,32 @@ export async function Header() {
         </p>
       </div>
 
-      <header className="sticky top-0 z-40 border-b border-line bg-white shadow-[0_2px_12px_rgba(27,42,82,0.04)]">
+      <DropdownCloser />
+      <header className="sticky top-0 z-50 border-b border-line bg-white shadow-[0_2px_12px_rgba(27,42,82,0.04)]">
         <div className="container-page flex h-[4.5rem] items-center gap-5 lg:gap-7">
           <Link href="/" aria-label={`${SITE_NAME} home`} className="shrink-0">
             <Logo className="h-11 w-auto" />
           </Link>
 
           {/* Category menu */}
-          <details className="group relative hidden border-l border-line pl-5 lg:block">
-            <summary className="flex items-center gap-2 text-sm font-semibold hover:text-brand">
+          <details data-dropdown className="group relative hidden border-l border-line pl-5 lg:block">
+            <summary className="flex cursor-pointer items-center gap-2 text-sm font-semibold hover:text-brand group-open:text-brand">
               <GridIcon className="text-brand" />
               Categories
             </summary>
-            <div className="absolute top-full left-0 mt-5 w-72 rounded-lg border border-line bg-white p-2 shadow-xl">
-              {categories.map((c) => (
-                <Link
-                  key={c.id}
-                  href={`/courses/${c.slug}`}
-                  className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium hover:bg-brand-soft hover:text-brand"
-                >
-                  <CategoryIcon slug={c.slug} className="h-5 w-5 text-brand" />
-                  {c.name}
-                </Link>
-              ))}
+            <div className="absolute top-full left-0 mt-5 w-[36rem] max-w-[calc(100vw-2.5rem)] rounded-lg border border-line bg-white p-2 shadow-xl">
+              <div className="grid grid-cols-2 gap-x-1">
+                {categories.map((c) => (
+                  <Link
+                    key={c.id}
+                    href={`/courses/${c.slug}`}
+                    className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium hover:bg-brand-soft hover:text-brand"
+                  >
+                    <CategoryIcon slug={c.slug} className="h-5 w-5 shrink-0 text-brand" />
+                    {c.name}
+                  </Link>
+                ))}
+              </div>
               <Link
                 href="/courses"
                 className="mt-1 block border-t border-line px-3 pt-3 pb-2 text-sm font-semibold text-brand"
@@ -136,38 +141,49 @@ export async function Header() {
           </div>
 
           {/* Compact menu below xl: a native disclosure, works without JavaScript */}
-          <details className="relative ml-auto md:ml-0 xl:hidden">
+          {/* Below md the panel spans the screen and scrolls; from md it is a dropdown */}
+          <details data-dropdown className="group ml-auto md:relative md:ml-0 xl:hidden">
             <summary
               aria-label="Menu"
-              className="flex h-11 w-11 items-center justify-center rounded-md border border-line"
+              className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-md border border-line group-open:border-brand group-open:text-brand"
             >
-              <MenuIcon />
+              <MenuIcon className="group-open:hidden" />
+              <CloseIcon className="hidden group-open:block" />
             </summary>
-            <div className="absolute right-0 mt-3 w-72 rounded-lg border border-line bg-white p-3 shadow-xl">
-              <SearchBox className="mb-2 md:hidden" />
-              <nav aria-label="Mobile">
+            <div className="absolute inset-x-0 top-full max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain border-t border-line bg-white px-5 pt-4 pb-28 shadow-xl md:inset-x-auto md:right-0 md:mt-3 md:max-h-[calc(100dvh-7rem)] md:w-96 md:rounded-lg md:border md:p-3">
+              <SearchBox className="mb-3 md:hidden" />
+              <nav aria-label="Mobile" className="grid grid-cols-2 gap-1 sm:grid-cols-3 md:grid-cols-1">
                 {NAV.map((item) => (
                   <Link
                     key={item.href}
                     href={item.href}
-                    className="block rounded-md px-3 py-2.5 text-sm font-medium hover:bg-mist"
+                    className="rounded-md px-3 py-3 text-sm font-semibold hover:bg-mist md:py-2.5 md:font-medium"
                   >
                     {item.label}
                   </Link>
                 ))}
+                <Link
+                  href="/contact#enquire"
+                  className="rounded-md px-3 py-3 text-sm font-semibold text-brand hover:bg-mist md:hidden"
+                >
+                  Enquire
+                </Link>
               </nav>
-              <p className="mt-2 border-t border-line px-3 pt-3 text-xs font-semibold tracking-wide text-ink-soft uppercase">
+              <p className="mt-3 border-t border-line px-3 pt-4 pb-1 text-xs font-semibold tracking-wide text-ink-soft uppercase">
                 Categories
               </p>
-              {categories.map((c) => (
-                <Link
-                  key={c.id}
-                  href={`/courses/${c.slug}`}
-                  className="block rounded-md px-3 py-2 text-sm hover:bg-mist"
-                >
-                  {c.name}
-                </Link>
-              ))}
+              <div className="grid gap-x-2 sm:grid-cols-2 md:grid-cols-1">
+                {categories.map((c) => (
+                  <Link
+                    key={c.id}
+                    href={`/courses/${c.slug}`}
+                    className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm hover:bg-mist"
+                  >
+                    <CategoryIcon slug={c.slug} className="h-5 w-5 shrink-0 text-brand" />
+                    {c.name}
+                  </Link>
+                ))}
+              </div>
             </div>
           </details>
         </div>
@@ -187,14 +203,35 @@ export async function Footer() {
     { href: settings.linkedin_url, label: "LinkedIn" },
   ].filter((s) => s.href);
 
-  const linkClass = "text-ink-soft hover:text-brand";
+  const linkClass = "text-white/70 hover:text-white";
 
   return (
-    <footer className="mt-auto bg-mist pb-24 md:pb-0">
-      <div className="container-page grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1.3fr]">
+    <footer className="mt-auto bg-[#0f1b36] pb-24 text-white md:pb-0">
+      <div className="container-page grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr]">
         <div>
-          <h2 className="text-sm font-bold">Courses</h2>
-          <ul className="mt-4 space-y-2.5 text-sm">
+          <Link href="/" className="inline-block rounded-xl bg-white px-4 py-3" aria-label={`${SITE_NAME} home`}>
+            <Logo className="h-12 w-auto" />
+          </Link>
+          <p className="mt-5 max-w-xs text-sm leading-6 text-white/70">
+            Bringing international training excellence to Nepal.
+          </p>
+          {socials.length > 0 && (
+            <p className="mt-4 flex gap-4 text-sm font-medium text-white">
+              {socials.map((s) => (
+                <a key={s.label} href={s.href} target="_blank" rel="noopener" className="hover:text-gold">
+                  {s.label}
+                </a>
+              ))}
+            </p>
+          )}
+          <p className="mt-6 text-xs text-white/50">
+            © {SITE_NAME}, Kathmandu, Nepal. All rights reserved.
+          </p>
+        </div>
+
+        <div>
+          <h2 className="text-sm font-bold text-white">Courses</h2>
+          <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm sm:block sm:space-y-2.5">
             {categories.map((c) => (
               <li key={c.id}>
                 <Link href={`/courses/${c.slug}`} className={linkClass}>
@@ -211,7 +248,7 @@ export async function Footer() {
         </div>
 
         <div>
-          <h2 className="text-sm font-bold">Centre</h2>
+          <h2 className="text-sm font-bold text-white">Centre</h2>
           <ul className="mt-4 space-y-2.5 text-sm">
             <li>
               <Link href="/about" className={linkClass}>
@@ -244,23 +281,23 @@ export async function Footer() {
         </div>
 
         <div>
-          <h2 className="text-sm font-bold">Contact</h2>
+          <h2 className="text-sm font-bold text-white">Contact</h2>
           <ul className="mt-4 space-y-3 text-sm">
             {settings.address && (
               <li className="flex gap-2.5">
-                <PinIcon className="mt-0.5 shrink-0 text-brand" />
+                <PinIcon className="mt-0.5 shrink-0 text-[#7fa6ec]" />
                 {settings.map_url ? (
                   <a href={settings.map_url} target="_blank" rel="noopener" className={linkClass}>
                     {settings.address}
                   </a>
                 ) : (
-                  <span className="text-ink-soft">{settings.address}</span>
+                  <span className="text-white/70">{settings.address}</span>
                 )}
               </li>
             )}
             {tel && (
               <li className="flex gap-2.5">
-                <PhoneIcon className="mt-0.5 shrink-0 text-brand" />
+                <PhoneIcon className="mt-0.5 shrink-0 text-[#7fa6ec]" />
                 <a href={tel} className={linkClass}>
                   {settings.phone}
                 </a>
@@ -268,7 +305,7 @@ export async function Footer() {
             )}
             {wa && (
               <li className="flex gap-2.5">
-                <WhatsAppIcon className="mt-0.5 shrink-0 text-whatsapp" />
+                <WhatsAppIcon className="mt-0.5 shrink-0 text-[#25d366]" />
                 <a href={wa} target="_blank" rel="noopener" className={linkClass}>
                   WhatsApp us
                 </a>
@@ -276,7 +313,7 @@ export async function Footer() {
             )}
             {mail && (
               <li className="flex gap-2.5">
-                <MailIcon className="mt-0.5 shrink-0 text-brand" />
+                <MailIcon className="mt-0.5 shrink-0 text-[#7fa6ec]" />
                 <a href={mail} className={linkClass}>
                   {settings.email}
                 </a>
@@ -285,24 +322,6 @@ export async function Footer() {
           </ul>
         </div>
 
-        <div className="lg:text-right">
-          <Logo className="h-14 w-auto lg:ml-auto" />
-          <p className="mt-4 text-sm leading-6 text-ink-soft">
-            Bringing international training excellence to Nepal.
-          </p>
-          {socials.length > 0 && (
-            <p className="mt-4 flex gap-4 text-sm font-medium lg:justify-end">
-              {socials.map((s) => (
-                <a key={s.label} href={s.href} target="_blank" rel="noopener" className="hover:text-brand">
-                  {s.label}
-                </a>
-              ))}
-            </p>
-          )}
-          <p className="mt-6 text-xs text-ink-soft">
-            © {SITE_NAME}, Kathmandu, Nepal. All rights reserved.
-          </p>
-        </div>
       </div>
     </footer>
   );

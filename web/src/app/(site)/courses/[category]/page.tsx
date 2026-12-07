@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CourseBrowser } from "@/components/course-browser";
-import { PageHeader } from "@/components/page-header";
+import { CategoryHero } from "@/components/category-hero";
+import type { Awarding } from "@/lib/awarding";
 import { getCategories, getCourses } from "@/lib/data";
 
 type Props = PageProps<"/courses/[category]">;
@@ -29,15 +30,18 @@ async function CategoryContent({ params }: Pick<Props, "params">) {
   const category = categories.find((c) => c.slug === slug);
   if (!category) notFound();
   const inCategory = courses.filter((c) => c.category_id === category.id);
+  // Awarding bodies of the accredited courses here, for the header
+  const bodies = [
+    ...new Map(
+      inCategory
+        .filter((c) => c.certificate_type === "accredited" && c.awarding)
+        .map((c) => [c.awarding!.short, c.awarding!] as [string, Awarding]),
+    ).values(),
+  ];
 
   return (
     <>
-      <PageHeader
-        crumbs={[{ label: "Courses", href: "/courses" }, { label: category.name }]}
-        eyebrow="Courses"
-        title={category.name}
-        intro={category.description}
-      />
+      <CategoryHero category={category} courseCount={inCategory.length} bodies={bodies} />
       <section className="container-page pt-8 pb-12 sm:pt-10 sm:pb-16">
         {inCategory.length > 0 ? (
           <Suspense fallback={<div className="min-h-96" />}>

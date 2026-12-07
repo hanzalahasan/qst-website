@@ -2,6 +2,7 @@ import Image from "next/image";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { AwardingBadge } from "@/components/awarding-badge";
 import { CourseCard } from "@/components/course-card";
 import { ChevronIcon, CheckIcon, DownloadIcon, MailIcon, PhoneIcon, WhatsAppIcon } from "@/components/icons";
 import { DocumentLink, isImage } from "@/components/document-link";
@@ -144,7 +145,7 @@ async function CourseContent({ params }: Pick<Props, "params">) {
 
   const facts = [
     { label: "Duration", value: course.duration },
-    { label: "Delivery", value: modes.map((m) => MODE_LABEL[m.mode]).join(" · ") },
+    { label: "Delivery", value: [...new Set(modes.map((m) => MODE_LABEL[m.mode]))].join(" · ") },
     { label: "Level", value: course.level },
     { label: "Suitable for", value: AUDIENCE_LABEL[course.audience_type] },
     { label: "Language", value: course.language },
@@ -197,22 +198,36 @@ async function CourseContent({ params }: Pick<Props, "params">) {
             {course.summary && (
               <p className="mt-5 max-w-xl text-base leading-7 text-ink-soft">{course.summary}</p>
             )}
-            <div className="mt-8 flex flex-wrap gap-3">
-              <a href="#enquire" className="btn btn-primary">
+            {course.awarding && (
+              <div className="mt-6 flex items-center gap-3.5">
+                <AwardingBadge awarding={course.awarding} size="md" className="shrink-0" />
+                <p className="text-sm leading-snug text-ink-soft">
+                  {course.certificate_type === "accredited" ? "Certified by" : "Exam preparation for"}
+                  <span className="block font-semibold text-ink">{course.awarding.name}</span>
+                </p>
+              </div>
+            )}
+            {/* Phones: Enquire full width, the quick-contact buttons share one row */}
+            <div
+              className={`mt-8 grid gap-2.5 sm:flex sm:flex-wrap sm:gap-3 ${
+                ["grid-cols-1", "grid-cols-1", "grid-cols-2", "grid-cols-3"][[wa, tel, mail].filter(Boolean).length]
+              }`}
+            >
+              <a href="#enquire" className="btn btn-primary col-span-full">
                 Enquire about this course
               </a>
               {wa && (
-                <a href={wa} target="_blank" rel="noopener" className="btn btn-whatsapp">
+                <a href={wa} target="_blank" rel="noopener" className="btn btn-whatsapp px-2 sm:px-5">
                   <WhatsAppIcon /> WhatsApp
                 </a>
               )}
               {tel && (
-                <a href={tel} className="btn btn-outline">
+                <a href={tel} className="btn btn-outline px-2 sm:px-5">
                   <PhoneIcon /> Call
                 </a>
               )}
               {mail && (
-                <a href={mail} className="btn btn-outline">
+                <a href={mail} className="btn btn-outline px-2 sm:px-5">
                   <MailIcon /> Email
                 </a>
               )}
